@@ -150,7 +150,7 @@ class Config(object):
     BIMBO_START_MSG = _str("BIMBO_START_MSG", "")  # override default start text
 
     # Auto-delete user messages (bot responses after N seconds in private)
-    AUTO_DELETE_SECONDS = _int("AUTO_DELETE_SECONDS", 0)  # 0 = disabled
+    AUTO_DELETE_SECONDS = _int("AUTO_DELETE_SECONDS", 10)  # 10 sec clean mode
 
     # Logging
     BIMBO_VERBOSE_LOG = is_enabled(_str("BIMBO_VERBOSE_LOG", "false"), False)
