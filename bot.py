@@ -200,7 +200,21 @@ if __name__ == "__main__":
 
     logger.info("🚀 BIMBO v4.0 starting up...")
     try:
-        BIMBO_CLIENT.run()
+        # Start client manually so we can start auto-cleaner immediately (100% reliable)
+        import asyncio
+        BIMBO_CLIENT.start()
+        try:
+            # Start auto-cleaner reaper right after bot starts
+            from plugins.auto_cleaner import start_cleaner
+            loop = asyncio.get_event_loop()
+            loop.create_task(start_cleaner(BIMBO_CLIENT))
+            logger.info("🧹 Auto-cleaner hooked at startup")
+        except Exception as ce:
+            logger.warning(f"Cleaner startup hook failed (will auto-start on first msg): {ce}")
+        # idle
+        from pyrogram import idle
+        idle()
+        BIMBO_CLIENT.stop()
     except Exception as e:
         logger.critical(f"❌ Fatal error: {e}", exc_info=True)
         sys.exit(1)
