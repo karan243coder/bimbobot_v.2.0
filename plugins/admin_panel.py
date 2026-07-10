@@ -244,10 +244,31 @@ async def show_settings(callback_query):
     await callback_query.message.edit_text(text, reply_markup=buttons)
 
 async def show_database(callback_query):
+    # Real MongoDB check
+    from database.access import bimbo as db_access
+    try:
+        total_users = await db_access.total_users_count()
+        db_status = "✅ Connected"
+        db_info = f"👥 Total Users in DB: {total_users}\n"
+    except Exception as e:
+        db_status = f"❌ Error: {e}"
+        db_info = ""
+    
+    # Check if using fallback (in-memory)
+    try:
+        from database.users_chats_db import db as raw_db
+        using_fallback = getattr(raw_db, "_use_fb", True)
+        if using_fallback:
+            db_status = "⚠️ Fallback (in-memory) – MongoDB NOT connected"
+    except Exception:
+        pass
+
     text = (
         f"💾 **Database Information**\n\n"
-        f"🔗 Database URL: `{str(BIMBO_DATABASE_URL)[:50]}...`\n"
-        f"📊 Status: ✅ Connected\n"
+        f"🔗 Database URL: `{str(BIMBO_DATABASE_URL)[:45]}...`\n"
+        f"📊 Status: {db_status}\n"
+        f"{db_info}"
+        f"\n_If status is Fallback, check BIMBO_DATABASE_URL in Koyeb env._"
     )
     
     buttons = InlineKeyboardMarkup([
